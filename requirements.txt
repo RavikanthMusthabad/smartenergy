@@ -1,0 +1,13 @@
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+xgboost
+pyyaml
+mlflow
+dagshub
+python-dotenv
+pytest
+setuptools
+#-e .
