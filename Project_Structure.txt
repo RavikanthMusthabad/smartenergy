@@ -1,0 +1,66 @@
+SmartHomeEnergy/
+├── smartenergy/
+│   ├── __init__.py
+│   ├── components/
+│   │   ├── __init__.py
+│   │   ├── data_ingestion.py
+│   │   ├── data_validation.py
+│   │   ├── feature_engineering.py
+│   │   ├── data_transformation.py
+│   │   ├── model_trainer.py
+│   │   └── anomaly_detector.py
+│   ├── constants/
+│   │   ├── __init__.py
+│   │   └── training_pipeline/
+│   │       └── __init__.py
+│   ├── entity/
+│   │   ├── __init__.py
+│   │   ├── config_entity.py
+│   │   └── artifact_entity.py
+│   ├── exception/
+│   │   ├── __init__.py
+│   │   └── exception.py
+│   ├── logging/
+│   │   ├── __init__.py
+│   │   └── logger.py
+│   ├── pipeline/
+│   │   ├── __init__.py
+│   │   ├── training_pipeline.py
+│   │   └── prediction_pipeline.py
+│   └── utils/
+│       ├── __init__.py
+│       ├── main_utils/
+│       │   ├── __init__.py
+│       │   └── utils.py
+│       └── ml_utils/
+│           ├── __init__.py
+│           ├── metric/
+│           │   ├── __init__.py
+│           │   ├── regression_metric.py
+│           │   └── anomaly_metric.py
+│           └── model/
+│               ├── __init__.py
+│               └── estimator.py
+├── Energy_Data/
+│   └── home_energy_consumption_cleaned.csv
+├── data_schema/
+│   └── schema.yaml
+├── notebooks/
+│   ├── 01_data_understanding.ipynb
+│   ├── 02_feature_engineering.ipynb
+│   ├── 03_exploratory_data_analysis.ipynb
+│   └── 04_model_experimentation.ipynb
+├── Artifacts/
+├── final_models/
+├── logs/
+├── mlruns/
+├── tests/
+├── docs/
+├── main.py
+├── app.py
+├── setup.py
+├── requirements.txt
+├── Dockerfile
+├── .dockerignore
+├── .gitignore
+└── README.md
