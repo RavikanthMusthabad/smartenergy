@@ -7,7 +7,7 @@ Defining common constant variable for training pipeline
 PIPELINE_NAME : str = "SmartEnergy"
 TARGET_COLUMN = "Energy_Consumption(kWh)"
 ARTIFACT_DIR: str = "Artifacts"
-FILE_NAME : str = "home_energy_consumption_cleaned.csv"
+FILE_NAME : str = r"home_energy_consumption_cleaned.csv"
 TRAIN_FILE_NAME : str = "train.csv"
 TEST_FILE_NAME : str = "test.csv"
 SCHEMA_FILE_PATH = os.path.join("data_schema", "schema.yaml")
