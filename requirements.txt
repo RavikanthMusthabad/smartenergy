@@ -10,4 +10,5 @@ dagshub
 python-dotenv
 pytest
 setuptools
+scipy
 #-e .

@@ -25,7 +25,7 @@ class DataIngestion:
             logging.info(f"Reading dataset from {file_path}")
             dataframe = pd.read_csv(file_path)
             if dataframe.empty:
-                raise ValueError(f"Loaded DataFrame is empty: {self.file_path}")
+                raise ValueError(f"Loaded DataFrame is empty: {file_path}")
             logging.info(f"Data loaded successfully with shape: {dataframe.shape}")
             return dataframe
         except Exception as e:
