@@ -24,6 +24,7 @@ columns:
   "Historical_Std": "float64"
   "Rolling_Mean_3": "float64"
   "Appliance_Category": "str"
+  "History_Count" : "int64"
 
 # Target variable
 target_column: "Energy_Consumption(kWh)"
@@ -45,6 +46,7 @@ numerical_columns:
   - "Historical_Mean"
   - "Historical_Std"
   - "Rolling_Mean_3"
+  - "History_Count"
 
 # Categorical input features
 categorical_columns:
@@ -159,4 +161,7 @@ value_constraints:
     min: 0
 
   "Rolling_Mean_3":
+    min: 0
+  
+  "History_Count":
     min: 0

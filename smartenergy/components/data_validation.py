@@ -21,7 +21,7 @@ class DataValidation:
         try:
             self.data_ingestion_artifact = data_ingestion_artifact
             self.data_validation_config = data_validation_config
-            self.schema = read_yaml_file(training_pipeline.SCHEMA_FILE_PATH)
+            self.schema = read_yaml_file(self.data_validation_config.schema_file_path)
             logging.info("Data validation component initialized.")
         except Exception as e:
             raise SmartEnergyException(e, sys)
@@ -48,9 +48,13 @@ class DataValidation:
                     logging.info(f"Unexpected column {(set(self.schema["columns"].keys())).difference(set(dataframe.columns))} found in dataset.")
                     return False
                 else:
+                    logging.info("Column validation completed successfully.")
                     return True
             else:
-                logging.info("No of columns are not matching with reference schema")
+                logging.error(
+                    f"Column count mismatch. "
+                    f"Expected: {required_length}, Actual: {actual_length}."
+                )        
                 return False
         except Exception as e:
             raise SmartEnergyException(e, sys)
@@ -153,8 +157,12 @@ class DataValidation:
         try:
             duplicate_count = dataframe.duplicated().sum()
             if duplicate_count > 0:
-                logging.info("Dataset is containing duplicate rows.")
+                logging.error(
+                    f"Duplicate validation failed. "
+                    f"Duplicate rows detected: {duplicate_count}."
+                )
                 return False
+            logging.info("Duplicate validation passed. No duplicate rows found.")
             return True
         except Exception as e:
             raise SmartEnergyException(e, sys)
@@ -186,12 +194,20 @@ class DataValidation:
 
                 if "min" in constraints:
                     if (values < constraints["min"]).any():
-                        logging.error(f"{feature} violates minimum constraint.")
+                        logging.error(
+                            f"{feature} violates minimum constraint. "
+                            f"Expected minimum: {constraints['min']}, "
+                            f"Actual minimum: {values.min()}."
+                        )
                         validation_status = False
 
                 if "max" in constraints:
                     if (values > constraints["max"]).any():
-                        logging.error(f"{feature} violates maximum constraint.")
+                        logging.error(
+                            f"{feature} violates maximum constraint. "
+                            f"Expected maximum: {constraints['max']}, "
+                            f"Actual maximum: {values.max()}."
+                        )
                         validation_status = False
 
             # Date and time validation
@@ -202,7 +218,11 @@ class DataValidation:
                 converted = pd.to_datetime(values,format=expected_format,errors="coerce")
 
                 if converted.isna().any():
-                    logging.error(f"{feature} contains invalid date/time values.")
+                    logging.error(
+                        f"{feature} contains {converted.isna().sum()} "
+                        f"invalid date/time values. "
+                        f"Expected format: {expected_format}."
+                    )
                     validation_status = False
 
             logging.info(f"Column value validation: {validation_status}")
@@ -233,10 +253,18 @@ class DataValidation:
                 logging.error("Datetime Feature in test dataset is not monotonically increasing.")
                 return False
             
-            if not train_dataframe["Datetime"].max() < test_dataframe["Datetime"].min():
-                logging.error(f"Train max ({train_dataframe['Datetime'].max()}) overlaps with Test min {test_dataframe['Datetime'].min()}).")
+            if not train_date_time.max() < test_date_time.min():
+                logging.error(
+                    f"Chronological validation failed. "
+                    f"Latest training timestamp: {train_date_time.max()}, "
+                    f"Earliest testing timestamp: {test_date_time.min()}."
+                )
                 return False
-            
+            logging.info(
+                f"Chronological validation passed. "
+                f"Latest training timestamp: {train_date_time.max()}, "
+                f"Earliest testing timestamp: {test_date_time.min()}."
+            )
             return True
         except Exception as e:
             raise SmartEnergyException(e, sys)
@@ -360,20 +388,29 @@ class DataValidation:
             train_df = self.read_data(self.data_ingestion_artifact.trained_file_path)
             test_df = self.read_data(self.data_ingestion_artifact.test_file_path)
 
+            logging.info("Training dataset validation initiated.")
+
             #training dataset validation
             validate_columns_train = self.validate_columns(train_df)
-            validate_data_types_train = self.validate_data_types(train_df)
+            if validate_columns_train :
+                validate_data_types_train = self.validate_data_types(train_df)
+                validate_column_values_train = self.validate_column_values(train_df)
             validate_missing_values_train = self.validate_missing_values(train_df)
             validate_duplicates_train = self.validate_duplicates(train_df)
-            validate_column_values_train = self.validate_column_values(train_df)
+            
+
+            logging.info("Testing dataset validation initiated.")
 
             # test dataset validation
             validate_columns_test = self.validate_columns(test_df)
-            validate_data_types_test = self.validate_data_types(test_df)
+            if validate_columns_test:
+                validate_data_types_test = self.validate_data_types(test_df)
+                validate_column_values_test = self.validate_column_values(test_df)
             validate_missing_values_test = self.validate_missing_values(test_df)
             validate_duplicates_test = self.validate_duplicates(test_df)
-            validate_column_values_test = self.validate_column_values(test_df)
+           
 
+            logging.info("Chronological validation initiated.")
             validate_chronology = self.validate_chronology(train_df, test_df)
 
             result = np.array([validate_columns_train, validate_data_types_train, validate_missing_values_train, validate_duplicates_train, validate_column_values_train,
@@ -384,21 +421,38 @@ class DataValidation:
                 validation_status = True
                 logging.info("Data validation is successfully completed, detecting data drift.")
                 data_drift = self.detect_dataset_drift(train_df, test_df)
-                os.makedirs(os.path.dirname(self.data_validation_config.invalid_train_file_path), exist_ok=True)
-                train_df.to_csv(self.data_validation_config.valid_train_file_path)
-                test_df.to_csv(self.data_validation_config.valid_test_file_path)
+                os.makedirs(os.path.dirname(self.data_validation_config.valid_train_file_path), exist_ok=True)
+                train_df.to_csv(self.data_validation_config.valid_train_file_path, index=False, header=True)
+                test_df.to_csv(self.data_validation_config.valid_test_file_path, index=False, header=True)
+                logging.info(
+                    f"Validated training dataset saved at: "
+                    f"{self.data_validation_config.valid_train_file_path}"
+                )
 
+                logging.info(
+                    f"Validated testing dataset saved at: "
+                    f"{self.data_validation_config.valid_test_file_path}"
+                )
                 data_validation_artifact = DataValidationArtifact(validation_status, self.data_validation_config.valid_train_file_path, self.data_validation_config.valid_test_file_path, None, None, self.data_validation_config.drift_report_file_path)
                 return data_validation_artifact
             else:
                 validation_status = False
-                logging.info("Data validation is Unsuccessful.")
+                logging.error("Data validation failed. Dataset pair rejected")
                 os.makedirs(os.path.dirname(self.data_validation_config.invalid_test_file_path), exist_ok=True)
-                train_df.to_csv(self.data_validation_config.invalid_train_file_path)
-                test_df.to_csv(self.data_validation_config.invalid_test_file_path)
+                train_df.to_csv(self.data_validation_config.invalid_train_file_path, index=False, header=True)
+                test_df.to_csv(self.data_validation_config.invalid_test_file_path, index=False, header=True)
+                logging.info(
+                    f"Rejected training dataset saved at: "
+                    f"{self.data_validation_config.invalid_train_file_path}"
+                )
 
+                logging.info(
+                    f"Rejected testing dataset saved at: "
+                    f"{self.data_validation_config.invalid_test_file_path}"
+                )
                 data_validation_artifact = DataValidationArtifact(validation_status, None, None, self.data_validation_config.invalid_train_file_path, self.data_validation_config.invalid_test_file_path, None)
                 return data_validation_artifact                
 
         except Exception as e:
+            logging.exception("Unexpected failure during data validation.")
             raise SmartEnergyException(e, sys)

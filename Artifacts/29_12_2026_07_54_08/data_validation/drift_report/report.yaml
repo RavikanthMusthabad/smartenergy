@@ -1,0 +1,103 @@
+features:
+  Appliance_Category:
+    drift_status: false
+    p_value: 0.6465172370292698
+    statistic: 3.347895672131083
+    test: Chi-square
+  Appliance_Type:
+    drift_status: false
+    p_value: 0.8097951825252167
+    statistic: 5.2740393652739845
+    test: Chi-square
+  Day_of_Week:
+    drift_status: true
+    p_value: 2.4078291159658513e-08
+    statistic: 46.4506122182425
+    test: Chi-square
+  Historical_Mean:
+    drift_status: true
+    p_value: 7.08956019447351e-212
+    statistic: 0.12316158079039524
+    test: Kolmogorov-Smirnov
+  Historical_Std:
+    drift_status: true
+    p_value: 0.0
+    statistic: 0.2026888444222111
+    test: Kolmogorov-Smirnov
+  History_Count:
+    drift_status: null
+    p_value: null
+    reason: Insufficient expected frequencies
+    test: Chi-square
+  Home_ID:
+    drift_status: false
+    p_value: 0.21729660135660833
+    statistic: 523.406809701227
+    test: Chi-square
+  Hour:
+    drift_status: false
+    p_value: 0.8728829065935502
+    statistic: 15.574172607839117
+    test: Chi-square
+  Hour_Cos:
+    drift_status: false
+    p_value: 0.20334610678831033
+    statistic: 1352.2514057908552
+    test: Chi-square
+  Hour_Sin:
+    drift_status: false
+    p_value: 0.33497006208006774
+    statistic: 1314.1231215421485
+    test: Chi-square
+  Household_Size(First Recorded):
+    drift_status: false
+    p_value: 0.367834124633708
+    statistic: 4.292747617100176
+    test: Chi-square
+  Household_Size(Original):
+    drift_status: false
+    p_value: 0.10131178320161116
+    statistic: 7.746660091325777
+    test: Chi-square
+  Is_Night:
+    drift_status: false
+    p_value: 0.7223458669542401
+    statistic: 0.12625610381460123
+    test: Chi-square
+  Is_Weekend:
+    drift_status: true
+    p_value: 4.022539214626799e-05
+    statistic: 16.86072431587721
+    test: Chi-square
+  Month:
+    drift_status: true
+    p_value: 0.0
+    statistic: 85507.55361505959
+    test: Chi-square
+  "Outdoor_Temperature(\xB0C)":
+    drift_status: false
+    p_value: 0.349012717149059
+    statistic: 0.007366183091545769
+    test: Kolmogorov-Smirnov
+  Rolling_Mean_3:
+    drift_status: true
+    p_value: 0.0
+    statistic: 0.18809404702351176
+    test: Kolmogorov-Smirnov
+  Season:
+    drift_status: true
+    p_value: 0.0
+    statistic: 72063.93345488788
+    test: Chi-square
+  Time_Since_Last_Reading:
+    drift_status: true
+    p_value: 7.179484030041779e-69
+    statistic: 0.07014757378689344
+    test: Kolmogorov-Smirnov
+  prev_consumption:
+    drift_status: true
+    p_value: 1.2362513596482528e-55
+    statistic: 0.06300650325162582
+    test: Kolmogorov-Smirnov
+overall_drift: true
+threshold: 0.05
