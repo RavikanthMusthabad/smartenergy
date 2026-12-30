@@ -22,4 +22,9 @@ class DataValidationArtifact:
     invalid_train_file_path: str | None
     invalid_test_file_path: str | None
     drift_report_file_path: str | None
-    
+
+@dataclass
+class DataTransformationArtifact:
+    transformed_train_file_path: str	
+    transformed_test_file_path: str	
+    transformed_object_file_path: str	
