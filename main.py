@@ -1,8 +1,9 @@
 from smartenergy.entity.config_entity import TrainingPipelineConfig
-from smartenergy.entity.config_entity import DataIngestionConfig, DataValidationConfig, DataTransformationConfig
+from smartenergy.entity.config_entity import DataIngestionConfig, DataValidationConfig, DataTransformationConfig, ModelTrainerConfig
 from smartenergy.components.data_ingestion import DataIngestion
 from smartenergy.components.data_validation import DataValidation
-from smartenergy.components.data_transformation import DataTranformation
+from smartenergy.components.data_transformation import DataTransformation
+from smartenergy.components.model_trainer import ModelTrainer
 import pandas as pd
 from smartenergy.utils.main_utils.utils import read_yaml_file
 
@@ -20,6 +21,11 @@ if __name__ == "__main__":
     print(data_validation_artifact)
 
     data_transformation_config = DataTransformationConfig(training_pipeline_config)
-    data_transformation = DataTranformation(data_validation_artifact, data_transformation_config)
+    data_transformation = DataTransformation(data_validation_artifact, data_transformation_config)
     data_transformation_artifact = data_transformation.initiate_data_transformation()
     print(data_transformation_artifact)
+
+    model_trainer_config = ModelTrainerConfig(training_pipeline_config)
+    model_trainer = ModelTrainer(model_trainer_config, data_validation_artifact, data_transformation_artifact)
+    model_trainer_artifact = model_trainer.initiate_model_trainer()
+    print(model_trainer_artifact)

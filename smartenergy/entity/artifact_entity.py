@@ -28,3 +28,18 @@ class DataTransformationArtifact:
     transformed_train_file_path: str	
     transformed_test_file_path: str	
     transformed_object_file_path: str	
+
+@dataclass
+class RegressionMetricArtifact:
+    mae: float
+    rmse: float
+    r2_score: float
+
+@dataclass
+class ModelTrainerArtifact:
+    trained_model_file_path: str
+    best_model_name: str
+    best_cv_mae: float
+    train_metric_artifact: RegressionMetricArtifact
+    test_metric_artifact: RegressionMetricArtifact
+    model_report_file_path: str

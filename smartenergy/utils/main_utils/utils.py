@@ -6,7 +6,13 @@ import os, sys
 from smartenergy.exception.exception import SmartEnergyException
 from smartenergy.logging.logger import logging
 import numpy as np
+import pandas as pd
 import pickle
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import GridSearchCV
+from sklearn.base import clone
+
 
 def read_yaml_file(file_path:str) -> dict:
     try:
@@ -62,5 +68,59 @@ def load_object(file_path:str) -> object:
         with open(file_path, "rb") as file:
             obj = pickle.load(file)
             logging.info(f"{type(obj).__name__} loaded successfully from {file_path}.")
+            return obj
+    except Exception as e:
+        raise SmartEnergyException(e, sys)
+
+def evaluate_models(X_train:pd.DataFrame, y_train: pd.Series, models:dict, params: dict, preprocessor:ColumnTransformer, cv_splits: list, scoring: str):
+    try:
+        logging.info(f"Starting model evaluation across {len(models)} candidate models.")
+        evaluation_report = dict()
+
+        for model_name, model in models.items():
+            logging.info(f"[{model_name}] Building pipeline and retrieving parameter grid...")
+            pipeline = Pipeline([
+                ("preprocessor", clone(preprocessor)),
+                ("regressor", clone(model))
+            ])
+
+            param_grid = params.get(model_name, {})
+            if not param_grid:
+                logging.warning(f"[{model_name}] Empty parameter grid provided; running with default parameters.")
+
+            grid_search = GridSearchCV(
+                estimator=pipeline,
+                param_grid=param_grid,
+                cv= cv_splits,
+                scoring=scoring,
+                n_jobs=1,
+                refit= True,
+                verbose=3
+            )
+
+            logging.info(f"[{model_name}] Fitting GridSearchCV...")
+            grid_search.fit(X_train, y_train)
+
+            best_params = grid_search.best_params_
+            best_score = grid_search.best_score_
+            best_estimator = grid_search.best_estimator_
+
+            best_mae = -best_score
+
+            evaluation_report[model_name] = {
+                "best_params": best_params,
+                "best_score" : best_mae,
+                "best_estimator" : best_estimator
+            }
+
+            logging.info(f"[{model_name}] Completed | Best CV MAE: {best_mae:.4f} | Best Params: {best_params}")
+
+            best_model_name = min(evaluation_report, key=lambda name: evaluation_report[name]["best_score"])
+            best_fitted_pipeline = evaluation_report[best_model_name]["best_estimator"]
+            best_overall_mae = evaluation_report[best_model_name]["best_score"]
+
+            logging.info(f"Evaluation complete. Selected Best Model: '{best_model_name}' with CV MAE: {best_overall_mae:.4f}")
+
+        return evaluation_report, best_model_name, best_fitted_pipeline
     except Exception as e:
         raise SmartEnergyException(e, sys)

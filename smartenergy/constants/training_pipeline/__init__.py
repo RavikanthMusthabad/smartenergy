@@ -44,3 +44,17 @@ PREPROCESSING_OBJECT_FILE_NAME: str = "preprocessor.pkl"
 DATA_TRANSFORMATION_DROP_COLUMNS : list = ["Date", "Time", "Datetime", "Household_Size(Original)"]
 DATA_TRANSFORMATION_PASSTHROUGH_COLUMNS : list = ["Is_Weekend", "Is_Night", "Hour_Sin", "Hour_Cos", "Hour", "Month", "Day_of_Week"]
 
+""" 
+Model Trainer related constants start with MODEL_TRAINER Var name
+"""
+
+MODEL_TRAINER_DIR_NAME: str = "model_trainer"
+MODEL_TRAINER_TRAINED_MODEL_DIR: str = "trained_model"
+MODEL_TRAINER_TRAINED_MODEL_NAME: str = "model.pkl"
+MODEL_TRAINER_CV_SPLITS : int = 5
+MODEL_TRAINER_SCORING : str = "neg_mean_absolute_error"
+MODEL_TRAINER_RANDOM_STATE: int = 42
+MODEL_TRAINER_REPORT_DIR: str = "evaluation_report"
+MODEL_TRAINER_REPORT_FILE_NAME: str = "model_report.yaml"
+
+

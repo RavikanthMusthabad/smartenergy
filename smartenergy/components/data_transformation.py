@@ -18,7 +18,7 @@ from smartenergy.utils.main_utils.utils import save_numpy_array_data, read_yaml_
 from smartenergy.exception.exception import SmartEnergyException
 from smartenergy.logging.logger import logging
 
-class DataTranformation:
+class DataTransformation:
     def __init__(self, data_validation_artifact: DataValidationArtifact, data_transformation_config: DataTransformationConfig):
         try:
             self.data_validation_artifact = data_validation_artifact
@@ -26,19 +26,19 @@ class DataTranformation:
             self.schema = read_yaml_file(self.data_transformation_config.schema_file_path)
         except Exception as e:
             raise SmartEnergyException(e,sys)
-
-    def read_data(self) -> pd.DataFrame:
+    @staticmethod
+    def read_data(train_file_path: str, test_file_path: str) -> tuple[pd.DataFrame, pd.DataFrame]:
         try:
-            logging.info(f"Reading datasets for data transformation from {self.data_validation_artifact.valid_train_file_path} and {self.data_validation_artifact.valid_test_file_path}")
-            train_df = pd.read_csv(self.data_validation_artifact.valid_train_file_path)
-            test_df = pd.read_csv(self.data_validation_artifact.valid_test_file_path)
+            logging.info(f"Reading datasets for data transformation from {train_file_path} and {test_file_path}")
+            train_df = pd.read_csv(train_file_path)
+            test_df = pd.read_csv(test_file_path)
 
             if train_df.empty:
-                raise ValueError(f"Loaded Train DataFrame is empty: {self.data_validation_artifact.valid_train_file_path}")
+                raise ValueError(f"Loaded Train DataFrame is empty: {train_file_path}")
             logging.info(f"Train Data loaded successfully with shape: {train_df.shape} for transformation.")
 
             if test_df.empty:
-                raise ValueError(f"Loaded Test DataFrame is empty: {self.data_validation_artifact.valid_test_file_path}")
+                raise ValueError(f"Loaded Test DataFrame is empty: {test_file_path}")
             logging.info(f"Test Data loaded successfully with shape: {test_df.shape} for transformation.")
 
             return train_df, test_df
@@ -106,7 +106,7 @@ class DataTranformation:
             if not validation_status:
                 raise Exception("Validation failed.")
             logging.info("Data transformation initiated.")
-            train_df, test_df = self.read_data()
+            train_df, test_df = self.read_data(self.data_validation_artifact.valid_train_file_path, self.data_validation_artifact.valid_test_file_path)
 
             X_train = pd.DataFrame(train_df)
             X_train = X_train.drop(labels=["Energy_Consumption(kWh)"], axis=1)
