@@ -3,6 +3,7 @@ Utility functions are reusable functions that perform common operations across m
 """
 import yaml
 import os, sys
+import shutil
 from smartenergy.exception.exception import SmartEnergyException
 from smartenergy.logging.logger import logging
 import numpy as np
@@ -72,6 +73,32 @@ def load_object(file_path:str) -> object:
     except Exception as e:
         raise SmartEnergyException(e, sys)
 
+def save_final_model(source_model_path: str, final_model_path: str) -> None:
+    try:
+        logging.info("Final model saving initiated.")
+
+        os.makedirs(
+            os.path.dirname(final_model_path),
+            exist_ok=True
+        )
+
+        temporary_path = final_model_path + ".tmp"
+
+        shutil.copy2(
+            source_model_path,
+            temporary_path
+        )
+
+        os.replace(
+            temporary_path,
+            final_model_path
+        )
+
+        logging.info("Final model saved successfully.")
+
+    except Exception as e:
+        raise SmartEnergyException(e, sys) from e
+    
 def evaluate_models(X_train:pd.DataFrame, y_train: pd.Series, models:dict, params: dict, preprocessor:ColumnTransformer, cv_splits: list, scoring: str):
     try:
         logging.info(f"Starting model evaluation across {len(models)} candidate models.")

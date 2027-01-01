@@ -60,6 +60,18 @@ MODEL_TRAINER_REPORT_FILE_NAME: str = "model_report.yaml"
 """
 for MLflow and DagsHub.
 """
-MLFLOW_TRACKING_URI = "sqlite:///mlflow.db"
-MLFLOW_EXPERIMENT_NAME = "SmartEnergy"
-MLFLOW_TRACKING_ENABLED = True
+MLFLOW_TRACKING_URI: str= "sqlite:///mlflow.db"
+MLFLOW_EXPERIMENT_NAME: str = "SmartEnergy"
+MLFLOW_TRACKING_ENABLED: bool = True
+
+"""
+Database related constants
+"""
+DATABASE_DIR_NAME: str = "database"
+DATABASE_FILE_NAME: str = "energy_history.db"
+ENERGY_HISTORY_TABLE_NAME: str = "energy_history"
+ROLLING_WINDOW_SIZE: int = 3
+
+"""Final model"""
+FINAL_MODEL_DIR_NAME = "final_model"
+FINAL_MODEL_FILE_NAME = "model.pkl"

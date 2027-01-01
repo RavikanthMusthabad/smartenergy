@@ -7,7 +7,9 @@ from smartenergy.components.model_trainer import ModelTrainer
 from smartenergy.entity.artifact_entity import DataIngestionArtifact, DataTransformationArtifact, DataValidationArtifact, ModelTrainerArtifact
 from smartenergy.logging.logger import logging
 from smartenergy.exception.exception import SmartEnergyException
-import sys
+import sys, os
+from smartenergy.constants import training_pipeline
+from smartenergy.utils.main_utils.utils import save_final_model
 
 class Training_Pipeline:
     def __init__(self):
@@ -66,13 +68,26 @@ class Training_Pipeline:
     def run_pipeline(self) -> ModelTrainerArtifact:
         try:
             logging.info("Training Pipeline Execution Initiated.")
+
             data_ingestion_artifact=self.start_data_ingestion()
             data_validation_artifact=self.start_data_validation(data_ingestion_artifact=data_ingestion_artifact)
             if not data_validation_artifact.validation_status:
                 raise ValueError("Data validation failed. Training pipeline terminated.")
+            
             data_transformation_artifact=self.start_data_transformation(data_validation_artifact=data_validation_artifact)
             model_trainer_artifact=self.start_model_trainer(data_transformation_artifact=data_transformation_artifact, data_validation_artifact=data_validation_artifact)
             logging.info("Training Pipeline Execution Completed.")
+
+            final_model_path = os.path.join(
+                os.getcwd(),
+                training_pipeline.FINAL_MODEL_DIR_NAME,
+                training_pipeline.FINAL_MODEL_FILE_NAME
+            )           
+
+            save_final_model(
+                source_model_path=model_trainer_artifact.trained_model_file_path,
+                final_model_path=final_model_path
+            )           
             return model_trainer_artifact
         except Exception as e:
             logging.exception("Training pipeline execution failed.")

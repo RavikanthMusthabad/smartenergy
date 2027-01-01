@@ -62,4 +62,8 @@ class ModelTrainerConfig:
         self.scoring = training_pipeline.MODEL_TRAINER_SCORING
         self.random_state = training_pipeline.MODEL_TRAINER_RANDOM_STATE
 
-
+class DatabaseConfig:
+    def __init__(self):
+        self.database_dir = os.path.join(os.getcwd(), training_pipeline.DATABASE_DIR_NAME)
+        self.database_file_path = os.path.join(self.database_dir,training_pipeline.DATABASE_FILE_NAME)
+        self.table_name = training_pipeline.ENERGY_HISTORY_TABLE_NAME
