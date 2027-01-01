@@ -93,3 +93,7 @@ temp/
 *.tmp
 .cache/
 Artifacts/
+mlruns/
+mlartifacts/
+mlflow.db
+.env

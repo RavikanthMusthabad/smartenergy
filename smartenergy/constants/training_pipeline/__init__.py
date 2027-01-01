@@ -57,4 +57,9 @@ MODEL_TRAINER_RANDOM_STATE: int = 42
 MODEL_TRAINER_REPORT_DIR: str = "evaluation_report"
 MODEL_TRAINER_REPORT_FILE_NAME: str = "model_report.yaml"
 
-
+"""
+for MLflow and DagsHub.
+"""
+MLFLOW_TRACKING_URI = "sqlite:///mlflow.db"
+MLFLOW_EXPERIMENT_NAME = "SmartEnergy"
+MLFLOW_TRACKING_ENABLED = True

@@ -15,7 +15,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.base import clone
 from smartenergy.utils.main_utils.utils import evaluate_models
 from dataclasses import asdict
-
+from smartenergy.utils.ml_utils.mlflow_utils import initialize_mlflow, log_model_experiment
 from smartenergy.constants import training_pipeline
 from smartenergy.utils.main_utils.utils import save_object, write_yaml_file, load_object
 from smartenergy.utils.ml_utils.metric.regression_metric import get_regression_score
@@ -225,6 +225,40 @@ class ModelTrainer:
             elif isinstance(obj, np.ndarray):
                 return obj.tolist()
             return obj
+    def track_model_experiments(self, model_report:dict) -> None:
+        try:
+            logging.info("Model experiment tracking initiated.")
+            successful_runs = 0
+            failed_runs = 0
+
+            for model in model_report["model_comparison"].keys():
+                best_params = model_report["model_comparison"][model]["best_params"]
+                metrics = {}
+                metrics["cv_mae"] = model_report["model_comparison"][model]["best_score"]
+                if model == model_report["best_model_name"]:
+                    metrics["train_mae"] = model_report["train_metrics"]["mae"]
+                    metrics["train_r2_score"] = model_report["train_metrics"]["r2_score"]
+                    metrics["train_rmse"] = model_report["train_metrics"]["rmse"]
+                    metrics["test_mae"] = model_report["test_metrics"]["mae"]
+                    metrics["test_r2_score"] = model_report["test_metrics"]["r2_score"]
+                    metrics["test_rmse"] = model_report["test_metrics"]["rmse"]
+                tags = {
+                    "model_name": model,
+                    "selected_model": str(model == model_report["best_model_name"])
+                }
+                logging_status = log_model_experiment(model, best_params, metrics, tags)
+                if logging_status:
+                    successful_runs += 1
+                else:
+                    failed_runs += 1
+
+            logging.info(
+                f"MLflow experiment tracking finished. "
+                f"Successful runs: {successful_runs}, "
+                f"Failed runs: {failed_runs}."
+            )
+        except Exception as e:
+            logging.exception("Model experiment tracking interrupted.")
 
     def initiate_model_trainer(self) -> ModelTrainerArtifact:
         try:
@@ -335,22 +369,23 @@ class ModelTrainer:
 
             # 13. Generate model trainer artifact
             model_trainer_artifact = ModelTrainerArtifact(
-                trained_model_file_path=(
-                    self.model_trainer_config.trained_model_file_path
-                ),
-                best_model_name=best_model_name,
-                best_cv_mae=best_cv_mae,
-                train_metric_artifact=train_metric_artifact,
-                test_metric_artifact=test_metric_artifact,
-                model_report_file_path=(
-                    self.model_trainer_config.model_report_file_path
-                )
+                trained_model_file_path= self.model_trainer_config.trained_model_file_path,
+                best_model_name= best_model_name,
+                best_cv_mae= best_cv_mae,
+                train_metric_artifact= train_metric_artifact,
+                test_metric_artifact= test_metric_artifact,
+                model_report_file_path= self.model_trainer_config.model_report_file_path
             )
 
             logging.info("Model training completed successfully.")
+
+            mlflow_enabled = initialize_mlflow()
+            if mlflow_enabled:
+                self.track_model_experiments(evaluation_report)
 
             return model_trainer_artifact
 
         except Exception as e:
             logging.exception("Model training failed.")
             raise SmartEnergyException(e, sys) from e
+

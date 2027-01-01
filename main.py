@@ -1,11 +1,10 @@
 from smartenergy.entity.config_entity import TrainingPipelineConfig
 from smartenergy.entity.config_entity import DataIngestionConfig, DataValidationConfig, DataTransformationConfig, ModelTrainerConfig
 from smartenergy.components.data_ingestion import DataIngestion
-from smartenergy.components.data_validation import DataValidation
+from smartenergy.components.data_validation import DataValidation       
 from smartenergy.components.data_transformation import DataTransformation
 from smartenergy.components.model_trainer import ModelTrainer
-import pandas as pd
-from smartenergy.utils.main_utils.utils import read_yaml_file
+
 
 if __name__ == "__main__":
     training_pipeline_config = TrainingPipelineConfig()
