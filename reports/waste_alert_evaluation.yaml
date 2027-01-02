@@ -1,0 +1,68 @@
+model_sha256: 0f1108ef18108e4a0b4c9de9b22271813d92d91c99cfcf598fc1573ea070b5db
+overall:
+  total_readings: 79960
+  eligible_readings: 64960
+  insufficient_history: 15000
+  anomaly_alerts: 2919
+  alert_rate_percent: 4.493534482758621
+appliance_wise:
+  Air Conditioning:
+    total_readings: 8028
+    eligible_readings: 6528
+    insufficient_history: 1500
+    anomaly_alerts: 314
+    alert_rate_percent: 4.810049019607843
+  Computer:
+    total_readings: 7927
+    eligible_readings: 6427
+    insufficient_history: 1500
+    anomaly_alerts: 303
+    alert_rate_percent: 4.714485763186556
+  Dishwasher:
+    total_readings: 8073
+    eligible_readings: 6573
+    insufficient_history: 1500
+    anomaly_alerts: 308
+    alert_rate_percent: 4.685835995740149
+  Fridge:
+    total_readings: 7919
+    eligible_readings: 6419
+    insufficient_history: 1500
+    anomaly_alerts: 192
+    alert_rate_percent: 2.991120112167004
+  Heater:
+    total_readings: 8006
+    eligible_readings: 6506
+    insufficient_history: 1500
+    anomaly_alerts: 279
+    alert_rate_percent: 4.288349216108208
+  Lights:
+    total_readings: 8189
+    eligible_readings: 6689
+    insufficient_history: 1500
+    anomaly_alerts: 297
+    alert_rate_percent: 4.4401255793093135
+  Microwave:
+    total_readings: 7949
+    eligible_readings: 6449
+    insufficient_history: 1500
+    anomaly_alerts: 306
+    alert_rate_percent: 4.7449216932857805
+  Oven:
+    total_readings: 7925
+    eligible_readings: 6425
+    insufficient_history: 1500
+    anomaly_alerts: 304
+    alert_rate_percent: 4.7315175097276265
+  TV:
+    total_readings: 7914
+    eligible_readings: 6414
+    insufficient_history: 1500
+    anomaly_alerts: 300
+    alert_rate_percent: 4.677268475210477
+  Washing Machine:
+    total_readings: 8030
+    eligible_readings: 6530
+    insufficient_history: 1500
+    anomaly_alerts: 316
+    alert_rate_percent: 4.839203675344564

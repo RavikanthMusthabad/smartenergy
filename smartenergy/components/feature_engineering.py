@@ -277,3 +277,26 @@ def build_prediction_dataframe(
     dataframe = pd.DataFrame([features])
 
     return dataframe[expected_columns]
+
+def get_prediction_feature_config() -> PredictionFeatureConfig:
+
+    category_map = {
+        "Air Conditioning": "Climate Control",
+        "Heater": "Climate Control",
+        "Fridge": "Refrigeration",
+        "Microwave": "Cooking",
+        "Oven": "Cooking",
+        "Dishwasher": "Cleaning",
+        "Washing Machine": "Cleaning",
+        "Lights": "Lighting",
+        "TV": "Electronics",
+        "Computer": "Electronics"
+    }
+
+    return PredictionFeatureConfig(
+        night_hours=(22, 23, 0, 1, 2, 3, 4, 5),
+        rolling_min_periods=3,
+        rolling_window_size=3,
+        appliance_category_map=category_map,
+        round_digits=None
+    )

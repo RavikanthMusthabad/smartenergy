@@ -1,0 +1,41 @@
+model_sha256: 0f1108ef18108e4a0b4c9de9b22271813d92d91c99cfcf598fc1573ea070b5db
+calibration_method: chronological_oof
+created_at: '2027-01-01T14:48:44.539282+00:00'
+residual_quantile: 0.95
+cv_splits: 5
+min_history_count: 3
+total_calibration_samples: 62550
+global:
+  threshold_kwh: 0.8888623469389437
+  samples: 62550
+appliances:
+  Air Conditioning:
+    threshold_kwh: 1.3418852305490345
+    samples: 6263
+  Computer:
+    threshold_kwh: 0.8200101469900216
+    samples: 6191
+  Dishwasher:
+    threshold_kwh: 0.813052680658562
+    samples: 6347
+  Fridge:
+    threshold_kwh: 0.18124440630120545
+    samples: 6160
+  Heater:
+    threshold_kwh: 1.3927558651266667
+    samples: 6250
+  Lights:
+    threshold_kwh: 0.81437202248936
+    samples: 6412
+  Microwave:
+    threshold_kwh: 0.8142686959063845
+    samples: 6236
+  Oven:
+    threshold_kwh: 0.8235353932018274
+    samples: 6166
+  TV:
+    threshold_kwh: 0.816364320788739
+    samples: 6217
+  Washing Machine:
+    threshold_kwh: 0.8094224058454405
+    samples: 6308

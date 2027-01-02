@@ -10,4 +10,9 @@ python-dotenv
 pytest
 setuptools
 scipy
+fastapi
+uvicorn
+streamlit
+requests
+pydantic>=2,<3
 #-e .

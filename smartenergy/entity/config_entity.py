@@ -67,3 +67,13 @@ class DatabaseConfig:
         self.database_dir = os.path.join(os.getcwd(), training_pipeline.DATABASE_DIR_NAME)
         self.database_file_path = os.path.join(self.database_dir,training_pipeline.DATABASE_FILE_NAME)
         self.table_name = training_pipeline.ENERGY_HISTORY_TABLE_NAME
+
+class WasteDetectionConfig:
+    def __init__(self):
+        self.final_model_dir = os.path.join( os.getcwd(), training_pipeline.FINAL_MODEL_DIR_NAME)
+        self.model_file_path = os.path.join( self.final_model_dir, training_pipeline.FINAL_MODEL_FILE_NAME)
+        self.threshold_file_path = os.path.join(self.final_model_dir, training_pipeline.WASTE_THRESHOLD_FILE_NAME)
+        self.residual_quantile = (training_pipeline.WASTE_RESIDUAL_QUANTILE)
+        self.cv_splits = training_pipeline.WASTE_CV_SPLITS
+        self.min_appliance_samples = (training_pipeline.WASTE_MIN_APPLIANCE_SAMPLES)
+        self.min_history_count = (training_pipeline.WASTE_MIN_HISTORY_COUNT)

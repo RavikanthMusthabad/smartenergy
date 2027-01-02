@@ -18,7 +18,10 @@ from smartenergy.components.feature_engineering import (
     validate_prediction_input,
     build_prediction_dataframe
 )
-
+import hashlib
+from smartenergy.components.waste_detection import WasteDetector
+from smartenergy.entity.config_entity import WasteDetectionConfig
+from smartenergy.utils.main_utils.database_utils import insert_actual_reading
 
 class PredictionPipeline:
     def __init__(self, model_file_path: str, feature_config: PredictionFeatureConfig):
@@ -61,7 +64,11 @@ class PredictionPipeline:
                 )
 
             with open(self.model_file_path, "rb") as file:
-                model = pickle.load(file)
+                model_bytes = file.read()
+
+            self.model_sha256 = hashlib.sha256(model_bytes).hexdigest()
+
+            model = pickle.loads(model_bytes)
 
             if not hasattr(model, "predict"):
                 raise TypeError(
@@ -162,4 +169,69 @@ class PredictionPipeline:
 
         except Exception as e:
             logging.exception("Prediction pipeline failed.")
+            raise SmartEnergyException(e, sys) from e
+
+    def detect_energy_waste(
+        self,
+        prediction_input: PredictionInput,
+        actual_consumption: float,
+        save_actual: bool = False
+    ) -> dict:
+
+        try:
+            logging.info("Energy waste detection pipeline initiated.")
+
+            waste_detector = WasteDetector(
+                config=WasteDetectionConfig(),
+                model_sha256=self.model_sha256
+            )
+
+            prediction_result = self.predict(
+                prediction_input
+            )
+
+            waste_result = waste_detector.detect(
+
+                appliance_type=prediction_input.appliance_type,
+
+                predicted_consumption=prediction_result[
+                    "predicted_energy_kwh"
+                ],
+
+                actual_consumption=actual_consumption,
+
+                history_count=prediction_result[
+                    "history_count"
+                ]
+            )
+
+            actual_reading_saved = None
+
+            if save_actual:
+
+                actual_reading_saved = insert_actual_reading(
+
+                    database_config=self.database_config,
+
+                    prediction_input=prediction_input,
+
+                    actual_consumption=actual_consumption
+                )
+
+            result = {
+                "prediction": prediction_result,
+
+                "waste_detection": waste_result,
+
+                "actual_reading_saved": actual_reading_saved
+            }
+
+            logging.info(
+                "Energy waste detection pipeline completed."
+            )
+
+            return result
+
+        except Exception as e:
+            logging.exception("Energy waste detection pipeline failed.")
             raise SmartEnergyException(e, sys) from e
